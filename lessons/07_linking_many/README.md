@@ -132,7 +132,12 @@ this repeat both put 16 qubits right on the edge of what the quick test can prov
 
 ![Repeat on ibm_kingston](hardware_chain_repeat_results.png)
 
-### 5. The thorough test: phase sweep (ibm_marrakesh, twirling on, 2000 shots per circuit)
+### 5. The thorough test: phase sweep (ibm_marrakesh, twirling on, 2000 shots per circuit requested)
+
+*A note on shots, for runs 5–9:* each circuit asked for 2,000 shots, but with twirling on,
+IBM splits the shots into equal batches of randomized circuits, and every one of these jobs
+returned **2,048** per circuit. All the bounds here use the counts actually returned (the
+files in [`data/`](data/) record them).
 
 ![Phase sweep](parity_hardware_results.png)
 
@@ -177,7 +182,7 @@ Every circuit also runs a second time with a Z gate on one qubit straight after 
 That flips the sign of the whole-group link, so pooling the shots with and without the Z
 cancels the link exactly: the pooled results come from a plain mix of "all 0s" and "all 1s"
 with no quantum link. The control's 16-times wiggle should vanish, and it must not come out
-proven. ([`parity_repeat.py`](parity_repeat.py); 70 circuits × 2000 shots, 45 seconds of
+proven. ([`parity_repeat.py`](parity_repeat.py); 70 circuits × 2000 shots requested (2,048 returned), 45 seconds of
 quantum time. The repeat reuses the no-Z half of the control's circuits.)
 
 ```
@@ -198,7 +203,7 @@ control: all agree 58.8%, wiggle size 0.007  ->  link quality 29.8%, cautious lo
 ### 7. A fresh try on today's best qubits (ibm_fez, 2026-11-27)
 
 So we ran the thorough test once more on fresh qubits (`parity_sweep.py --ibm --sizes 16`;
-35 circuits × 2000 shots, 23 seconds). The script picked the machine automatically (the least
+35 circuits × 2000 shots requested (2,048 returned), 23 seconds). The script picked the machine automatically (the least
 busy one, which was ibm_fez) and chose the line of 16 qubits from that morning's published
 calibration data with `best_chain()`, **before the run, without looking at any results**:
 
@@ -218,7 +223,7 @@ wider margin than the first time.
 With the last of the free IBM time (Patrick's call), the same thorough test ran once more,
 on a third machine. Its 16 qubits were again chosen automatically from that morning's
 calibration, before the run (`parity_sweep.py --ibm --sizes 16 --backend ibm_kingston`;
-35 circuits × 2000 shots, 23 seconds):
+35 circuits × 2000 shots requested (2,048 returned), 23 seconds):
 
 ```
 all 35 circuits read the same physical qubits: yes

@@ -177,6 +177,14 @@ def submit(avoid=(), sizes=None, backend_name=None, same_as=None) -> None:
     if same_as:
         # Reuse the exact machine and physical qubits of a published run (data/*.json).
         old = json.loads(Path(same_as).read_text())
+        if backend_name and backend_name != old["backend"]:
+            raise SystemExit(f"--backend {backend_name} conflicts with --same-qubits-as "
+                             f"(that run used {old['backend']}); drop one of them.")
+        reused = {q for g in old["groups"] for q in g["physical_qubits"]}
+        clash = sorted(set(avoid) & reused)
+        if clash:
+            raise SystemExit(f"--avoid {clash} conflicts with --same-qubits-as: that run used "
+                             f"those qubits; drop one of the options.")
         backend_name = old["backend"]
         fixed = {g["qubits_n"]: g["physical_qubits"] for g in old["groups"]}
         missing = [n for n in sizes if n not in fixed]
